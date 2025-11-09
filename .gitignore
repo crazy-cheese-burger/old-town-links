@@ -1,0 +1,35 @@
+# Firebase
+.firebase/
+.firebaserc
+
+# Environment files - NEVER commit these!
+backend/.env
+frontend/src/environments/environment.ts
+frontend/src/environments/environment.development.ts
+frontend/src/environments/environment.prod.ts
+# But DO commit the template
+!frontend/src/environments/environment.template.ts
+
+# Service account keys - NEVER commit these!
+*.json
+# Whitelist specific config files that are safe
+!firebase.json
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.*.json
+!angular.json
+
+# Local Firebase config (contains project ID)
+.firebaserc
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db

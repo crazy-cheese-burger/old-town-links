@@ -1,0 +1,61 @@
+<nav class="navbar">
+  <h1>Old Town Links — Scorecard</h1>
+  <!-- Navigation links will be enabled when auth is configured -->
+  <!-- <div class="nav-links">
+    <a routerLink="/login" class="nav-link">Login</a>
+    <a routerLink="/dashboard" class="nav-link">Dashboard</a>
+  </div> -->
+</nav>
+
+<div id="map"></div>
+
+<div class="container">
+  <h1>Scorecard</h1>
+
+  <div class="player-info">
+    <label for="playerName">Player Name:</label>
+    <input
+      id="playerName"
+      [(ngModel)]="playerName"
+      (blur)="onPlayerNameChange()"
+      type="text"
+      placeholder="Enter your name"
+      class="player-name-input"
+    />
+  </div>
+
+  <p>Click a map marker to jump to that hole. Enter your score for each hole below.</p>
+
+  <table id="scorecard">
+    <thead>
+      <tr>
+        <th>Hole</th>
+        <th>Street Ref</th>
+        <th>Par</th>
+        <th>Difficulty</th>
+        <th>Notes</th>
+        <th>Score{{ playerName ? ' (' + playerName + ')' : '' }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let hole of holes">
+        <td>{{ hole.id }}</td>
+        <td>{{ hole.streetRef }}</td>
+        <td>{{ hole.par }}</td>
+        <td>{{ hole.difficulty }}</td>
+        <td contenteditable="true">{{ hole.notes }}</td>
+        <td
+          contenteditable="true"
+          (blur)="updateScore(hole, $event)"
+          class="score-cell"
+        >{{ hole.score || '' }}</td>
+      </tr>
+      <tr class="total-row">
+        <td colspan="2"><strong>Total</strong></td>
+        <td><strong>{{ getTotalPar() }}</strong></td>
+        <td colspan="2"></td>
+        <td><strong>{{ getTotalScore() || '' }}</strong></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
