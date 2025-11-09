@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import * as L from 'leaflet';
+import { Firestore, collection, collectionData } from '@angular/fire/firestore';
 import { AuthService } from '../../services/auth.service';
 import { AnalyticsService } from '../../services/analytics.service';
 
@@ -14,6 +15,7 @@ interface Hole {
   par: number;
   difficulty: number;
   notes: string;
+  order: number;
   score?: number;
 }
 
@@ -29,30 +31,11 @@ export class ScorecardComponent implements OnInit, AfterViewInit {
   private markers: L.Marker[] = [];
   private authService = inject(AuthService);
   private analyticsService = inject(AnalyticsService);
+  private firestore = inject(Firestore);
 
   playerName: string = '';
   userId: string = '';
-
-  holes: Hole[] = [
-    {
-      id: 'A',
-      streetRef: 'Sherwood & LaPorte',
-      lat: 40.5871,
-      lon: -105.0862,
-      par: 3,
-      difficulty: 2,
-      notes: 'Tree‑lawn short putt, slight left bank'
-    },
-    {
-      id: 'B',
-      streetRef: 'Cherry and Sherwood',
-      lat: 40.5865,
-      lon: -105.0855,
-      par: 3,
-      difficulty: 2,
-      notes: 'SE corner, moderate slope'
-    }
-  ];
+  holes: Hole[] = [];
 
   ngOnInit(): void {
     // Track anonymous user
@@ -65,6 +48,22 @@ export class ScorecardComponent implements OnInit, AfterViewInit {
 
     // Track scorecard view
     this.analyticsService.logScorecardView();
+
+    // Load holes from Firestore
+    this.loadHoles();
+  }
+
+  private loadHoles(): void {
+    const holesCollection = collection(this.firestore, 'holes');
+    collectionData(holesCollection, { idField: 'id' }).subscribe((holes: any[]) => {
+      // Sort holes by order field
+      this.holes = holes.sort((a, b) => a.order - b.order);
+
+      // Add markers to map after holes are loaded
+      if (this.map) {
+        this.addAllMarkers();
+      }
+    });
   }
 
   ngAfterViewInit(): void {
@@ -98,6 +97,17 @@ export class ScorecardComponent implements OnInit, AfterViewInit {
       maxZoom: 19,
       attribution: '© OpenStreetMap'
     }).addTo(this.map);
+
+    // Add markers after holes are loaded from Firestore
+    if (this.holes.length > 0) {
+      this.addAllMarkers();
+    }
+  }
+
+  private addAllMarkers(): void {
+    // Clear existing markers
+    this.markers.forEach(marker => marker.remove());
+    this.markers = [];
 
     // Add markers for all holes
     this.holes.forEach(hole => {
